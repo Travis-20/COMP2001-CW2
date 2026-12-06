@@ -1,0 +1,38 @@
+# Private environment configuration
+.env
+.env.*
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Git repository
+.git/
+.gitignore
+
+# IDE configuration
+.vscode/
+
+# Testing and logs
+.pytest_cache/
+*.log
+
+# Coursework evidence and design files
+evidence/
+diagrams/
+
+# SQL implementation scripts
+sql/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+app/test_auth.py
+js-backup.txt
+SQL_Scripts.zip

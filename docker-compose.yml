@@ -1,0 +1,85 @@
+services:
+
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Required}"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"'
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Required}"
+      COMPOSE_DB_PASSWORD: "${COMPOSE_DB_PASSWORD:?Required}"
+    volumes:
+      - ./sql:/scripts:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - "tr -d '\\r' < /scripts/init-db.sh | /bin/bash"
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cttprofileservice10/countrytrust-profileservice:1.0
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_SERVER: "database,1433"
+      DB_NAME: "CountryTrustTrails"
+      DB_SCHEMA: "CW2"
+      DB_AUTH: "sql"
+      DB_USER: "profile_service_user"
+      DB_PASSWORD: "${COMPOSE_DB_PASSWORD:?Required}"
+      DB_ENCRYPT: "yes"
+      DB_TRUST_SERVER_CERTIFICATE: "yes"
+      AUTH_API_URL: "https://web.socem.plymouth.ac.uk/COMP2001/auth/api/users"
+      JWT_SECRET_KEY: "${COMPOSE_JWT_SECRET_KEY:?Required}"
+      JWT_ALGORITHM: "HS256"
+      JWT_EXPIRATION_MINUTES: "30"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: cttprofileservice10/countrytrust-frontend:1.0
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:

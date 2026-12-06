@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard | Country Trust Trails</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/admin.js" defer></script>
+</head>
+
+<body class="dashboard-page">
+
+    <header class="dashboard-header">
+        <div class="brand">
+            <h1>Country Trust Trails</h1>
+            <p>Administrator Dashboard</p>
+        </div>
+        <button id="logoutButton" class="btn-logout" disabled>
+            Logout
+        </button>
+    </header>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <h2>Admin Menu</h2>
+
+            <nav aria-label="Administrator navigation">
+                <a href="admin.html" class="active">Dashboard</a>
+                <a href="#manage-profiles">Manage Profiles</a>
+                <a href="profile.html">My Profile</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+
+            <p id="dashboardMessage" class="message"
+               role="status" aria-live="polite">
+                Loading administrator dashboard...
+            </p>
+
+            <div id="adminContent" hidden>
+
+                <section class="welcome-section">
+                    <h2>Welcome, <span id="username">-</span>!</h2>
+                    <p>Manage registered user profiles.</p>
+                </section>
+
+                <section class="dashboard-section">
+                    <h2>System Overview</h2>
+
+                    <div class="statistics-grid">
+
+                        <article class="stat-card">
+                            <h3>Total Profiles</h3>
+                            <p id="totalProfiles">0</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>General Users</h3>
+                            <p id="totalMembers">0</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>Administrators</h3>
+                            <p id="totalAdmins">0</p>
+                        </article>
+
+                    </div>
+                </section>
+
+                <section id="manage-profiles" class="dashboard-card">
+
+                    <h2>Manage User Profiles</h2>
+
+                    <div class="form-group">
+                        <label for="searchInput">Search Profiles</label>
+                        <input type="search" id="searchInput"
+                               placeholder="Search by username or email">
+                    </div>
+
+                    <div class="table-container">
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Username</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col">Location</th>
+                                    <th scope="col">Activity</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="profilesBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>Country Trust Trails | ProfileService</p>
+        <p>COMP2001 Information Management &amp; Retrieval</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Development files
+.vscode/
+*.log
+
+# Coursework evidence
+evidence/
+
+# Temporary and sensitive testing files
+app/test_auth.py
+js-backup.txt
+SQL_Scripts.zip
+
+# Operating system files
+.DS_Store
+Thumbs.db

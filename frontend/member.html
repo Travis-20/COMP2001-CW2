@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Member Dashboard | Country Trust Trails</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/member.js" defer></script>
+</head>
+
+<body class="dashboard-page">
+
+    <header class="dashboard-header">
+        <div class="brand">
+            <h1>Country Trust Trails</h1>
+            <p>Member Dashboard</p>
+        </div>
+
+        <button id="logoutButton"
+                class="btn-logout"
+                disabled>
+            Logout
+        </button>
+    </header>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <h2>Member Menu</h2>
+
+            <nav aria-label="Member navigation">
+                <a href="member.html" class="active">
+                    Dashboard
+                </a>
+
+                <a href="profile.html">
+                    My Profile
+                </a>
+
+                <a href="#activity">
+                    Activity Statistics
+                </a>
+
+                <a href="#saved-trails">
+                    Saved Trails
+                </a>
+
+                <a href="#subscription">
+                    Subscription
+                </a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+
+            <p id="dashboardMessage"
+               class="message"
+               role="status"
+               aria-live="polite">
+                Loading your profile...
+            </p>
+
+            <div id="memberContent" hidden>
+
+                <!-- Welcome section -->
+                <section class="welcome-section">
+                    <h2>
+                        Welcome, <span id="username">-</span>!
+                    </h2>
+
+                    <p>Manage your profile and explore your trail activity.</p>
+                </section>
+
+                <!-- Profile information -->
+                <section class="dashboard-card">
+                    <h2>My Profile</h2>
+
+                    <div class="profile-details">
+                        <p>
+                            <strong>Email:</strong>
+                            <span id="email">-</span>
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            <span id="location">-</span>
+                        </p>
+
+                        <p>
+                            <strong>Preferred Activity:</strong>
+                            <span id="preferredActivity">-</span>
+                        </p>
+
+                        <p>
+                            <strong>Account Role:</strong>
+                            <span id="accessRole">-</span>
+                        </p>
+                    </div>
+
+                    <a href="profile.html" class="btn-link">
+                        Edit Profile
+                    </a>
+                </section>
+
+                <!-- Activity statistics -->
+                <section id="activity" class="dashboard-section">
+
+                    <h2>Activity Overview</h2>
+
+                    <div class="statistics-grid">
+
+                        <article class="stat-card">
+                            <h3>Activities Logged</h3>
+                            <p id="totalActivities">-</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>Distance (Miles)</h3>
+                            <p id="totalDistance">-</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>Duration (Minutes)</h3>
+                            <p id="totalDuration">-</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>Reviews Written</h3>
+                            <p id="totalReviews">-</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <h3>Saved Trails</h3>
+                            <p id="totalSavedTrails">-</p>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- Subscription information -->
+                <section id="subscription"
+                         class="dashboard-card">
+
+                    <h2>My Subscription</h2>
+
+                    <p>
+                        <strong>Current Plan:</strong>
+                        <span id="subscriptionTier">-</span>
+                    </p>
+
+                    <p>
+                        <strong>Next Billing Date:</strong>
+                        <span id="nextBillingDate">-</span>
+                    </p>
+
+                </section>
+
+                <!-- Saved trail information -->
+                <section id="saved-trails"
+                         class="dashboard-card">
+
+                    <h2>My Saved Trails</h2>
+
+                    <div class="table-container">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Trail Name</th>
+                                    <th scope="col">Location</th>
+                                    <th scope="col">Difficulty</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="savedTrailsBody">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>Country Trust Trails | ProfileService</p>
+        <p>COMP2001 Information Management &amp; Retrieval</p>
+    </footer>
+
+</body>
+</html>

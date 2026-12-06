@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Profile | Country Trust Trails</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/profile.js" defer></script>
+</head>
+
+<body class="dashboard-page">
+
+    <header class="dashboard-header">
+        <div class="brand">
+            <h1>Country Trust Trails</h1>
+            <p>Profile Management</p>
+        </div>
+        <button id="logoutButton" class="btn-logout" disabled>
+            Logout
+        </button>
+    </header>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <h2>Navigation</h2>
+            <nav aria-label="Profile navigation">
+                <a id="dashboardLink" href="login.html">Back to Dashboard</a>
+                <a href="profile.html" class="active">My Profile</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+
+            <p id="profileMessage" class="message"
+               role="status" aria-live="polite">
+                Loading profile...
+            </p>
+
+            <section id="profileContent"
+                     class="dashboard-card profile-form-card" hidden>
+
+                <h2 id="formTitle">Edit Profile</h2>
+
+                <form id="profileForm" method="post">
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username"
+                               maxlength="50" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location"
+                               maxlength="100"
+                               placeholder="Enter your location">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preferredActivity">
+                            Preferred Activity
+                        </label>
+
+                        <select id="preferredActivity">
+                            <option value="">Not specified</option>
+                            <option value="Hike">Hike</option>
+                            <option value="Run">Run</option>
+                            <option value="Bike">Bike</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="accessRole">Account Role</label>
+                        <input type="text" id="accessRole" readonly>
+                    </div>
+
+                    <p class="field-note">
+                        Email and account role cannot be changed here.
+                    </p>
+
+                    <div class="profile-form-actions">
+
+                        <button id="saveButton" type="submit"
+                                class="btn-primary" disabled>
+                            Save Changes
+                        </button>
+
+                        <a id="cancelLink" href="login.html"
+                           class="btn-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>Country Trust Trails | ProfileService</p>
+        <p>COMP2001 Information Management &amp; Retrieval</p>
+    </footer>
+
+</body>
+</html>
