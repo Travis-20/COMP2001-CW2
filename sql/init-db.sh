@@ -18,6 +18,30 @@ EXISTS=$(run_sql -d master -h -1 -W -Q \
      IS NULL THEN 0 ELSE 1 END;" | tr -d '[:space:]')
 
 if [ "$EXISTS" = "1" ]; then
+    echo "Checking whether CountryTrustTrails is ready..."
+
+    READY=0
+
+    for ATTEMPT in {1..30}; do
+
+        if run_sql -d CountryTrustTrails -l 5 -t 5 \
+            -Q "SET NOCOUNT ON; SELECT 1;" \
+            > /dev/null 2>&1; then
+
+            READY=1
+            break
+
+        fi
+
+        echo "Waiting for database recovery..."
+        sleep 2
+
+    done
+
+    if [ "$READY" = "0" ]; then
+        echo "Database unavailable. Existing data preserved."
+        exit 1
+    fi
 
     INITIALIZED=$(run_sql -d CountryTrustTrails -h -1 -W -Q \
         "SET NOCOUNT ON;

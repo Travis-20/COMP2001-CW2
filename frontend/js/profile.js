@@ -113,6 +113,15 @@ async function loadProfile() {
 
             createMode = true;
 
+            document.getElementById("location")
+    .closest(".form-group").hidden = true;
+
+document.getElementById("preferredActivity")
+    .closest(".form-group").hidden = true;
+
+document.querySelector(".field-note").textContent =
+    "You can set your location and preferred activity after creating your profile.";
+
             document.getElementById("formTitle").textContent =
                 "Create Profile";
 
@@ -227,7 +236,11 @@ profileForm.addEventListener("submit", async function (event) {
         return;
     }
 
-    const body = {
+    const body = createMode
+    ? {
+        username: username
+    }
+    : {
         username: username,
         user_location: location || null,
         preferred_activity_type: preferredActivity || null

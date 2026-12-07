@@ -3,41 +3,58 @@
 ## 1. API Overview
 
 The ProfileService provides RESTful endpoints for
-authentication, user profile management and the retrieval
-of associated profile information.
+authentication, profile management and retrieval
+of associated user information.
 
-Framework: FastAPI
-
-Data format: JSON
-
-API version: 1.0.0
-
-Database: Microsoft SQL Server 2022
-
-Database schema: CW2
+| Component | Description |
+|---|---|
+| Framework | FastAPI |
+| Programming Language | Python |
+| Data Format | JSON |
+| API Version | 1.0.0 |
+| Database | Microsoft SQL Server 2022 |
+| Database Schema | CW2 |
+| Authentication | HTTP Basic and JWT Bearer |
+| Testing Tools | Swagger UI and Postman |
 
 ## 2. Base URLs
 
 | Service | URL |
 |---|---|
 | Backend API | http://127.0.0.1:8000 |
-| Frontend API proxy | http://127.0.0.1:8080/api |
+| Frontend API Proxy | http://127.0.0.1:8080/api |
 | Swagger UI | http://127.0.0.1:8000/docs |
-| OpenAPI specification | http://127.0.0.1:8000/openapi.json |
+| OpenAPI Specification | http://127.0.0.1:8000/openapi.json |
 
 ## 3. Authentication
 
 The API supports HTTP Basic Authentication and JWT
 Bearer Authentication.
 
-User credentials are verified through the University of
-Plymouth Authenticator.
+User credentials are verified through the University
+of Plymouth Authenticator.
 
-### JWT Authentication
+### 3.1 HTTP Basic Authentication
+
+Protected endpoints can be accessed using a valid
+registered email address and password.
+
+In Postman:
+
+1. Open the Authorization tab.
+2. Select Basic Auth.
+3. Enter the registered email address as the username.
+4. Enter the corresponding password.
+5. Send the request.
+
+Actual passwords must not be stored in public
+repositories or exported API collections.
+
+### 3.2 JWT Authentication
 
 Send a POST request to /auth/login.
 
-Example request body:
+Example request:
 
 ```json
 {
@@ -66,8 +83,8 @@ Authorization: Bearer <generated-jwt-token>
 JWT tokens expire after 30 minutes under the default
 deployment configuration.
 
-Actual passwords and authentication tokens must not
-be stored in public repositories.
+Passwords, signing secrets and authentication tokens
+must not be committed to public repositories.
 
 ## 4. Endpoint Summary
 
@@ -75,7 +92,7 @@ be stored in public repositories.
 |---|---|---|---|
 | GET | / | Not required | 200 |
 | GET | /health | Not required | 200 |
-| POST | /auth/login | Login credentials | 200 |
+| POST | /auth/login | Valid credentials | 200 |
 | GET | /auth/check | Required | 200 |
 | GET | /profiles | Administrator | 200 |
 | GET | /profiles/me | Required | 200 |
@@ -86,13 +103,21 @@ be stored in public repositories.
 
 ## 5. System Endpoints
 
-### GET /
+### 5.1 GET /
 
 Returns basic information about the ProfileService.
 
-### GET /health
+Authentication is not required.
+
+Expected status:
+
+200 OK
+
+### 5.2 GET /health
 
 Checks database connectivity.
+
+Authentication is not required.
 
 Example successful response:
 
@@ -103,14 +128,14 @@ Example successful response:
 }
 ```
 
-Returns HTTP 503 if the database is unavailable.
+Returns HTTP 503 if database connectivity fails.
 
 ## 6. Authentication Endpoints
 
-### POST /auth/login
+### 6.1 POST /auth/login
 
-Verifies the supplied credentials using the external
-University Authenticator and returns a JWT access token.
+Verifies supplied credentials using the external
+University Authenticator and generates a JWT token.
 
 Possible responses:
 
@@ -119,12 +144,12 @@ Possible responses:
 - 422: Invalid request body
 - 503: Authentication service unavailable
 
-### GET /auth/check
+### 6.2 GET /auth/check
 
 Verifies the authentication information supplied
 with the request.
 
-Example response:
+Example successful response:
 
 ```json
 {
@@ -133,9 +158,12 @@ Example response:
 }
 ```
 
-## 7. Profile Endpoints
+Returns HTTP 401 when authentication is missing
+or invalid.
 
-### GET /profiles
+## 7. Profile Management Endpoints
+
+### 7.1 GET /profiles
 
 Returns a list of registered user profiles.
 
@@ -153,81 +181,150 @@ Returned fields include:
 A general user attempting to access this endpoint
 receives HTTP 403 Forbidden.
 
-### GET /profiles/me
+### 7.2 GET /profiles/me
 
-Retrieves the profile belonging to the authenticated
-email address.
+Retrieves the profile associated with the
+authenticated email address.
 
-The response includes personal profile information,
-subscription details, activity statistics and saved trails.
+The response includes:
+
+- Personal profile information
+- Account role
+- Subscription information
+- Activity statistics
+- Saved trails
 
 Returns HTTP 404 if the authenticated user does not
 have an existing profile.
 
-### GET /profiles/{profile_id}
+### 7.3 GET /profiles/{profile_id}
 
-Retrieves a profile using its unique profile ID.
+Retrieves an existing profile using its unique
+profile ID.
 
-Example:
+Example request:
 
+```http
 GET /profiles/1
+```
 
 General users may retrieve their own profiles only.
 
-Administrators may retrieve other existing profiles.
+Administrators may retrieve other registered profiles.
 
-### POST /profiles
+Example unauthorized response:
 
-Creates a profile for the authenticated user.
+```json
+{
+    "detail": "Access denied."
+}
+```
+
+Expected status:
+
+403 Forbidden
+
+### 7.4 POST /profiles
+
+Creates a new profile for the authenticated user.
 
 Example request:
 
 ```json
 {
-    "username": "Example Test User",
-    "user_location": "Devon, UK",
-    "preferred_activity_type": "Hike"
+    "username": "Ada Lovelace Test"
 }
 ```
+
+The POST endpoint accepts only the username.
 
 The email address is obtained from the authenticated
 identity rather than the request body.
 
 New profiles receive the GeneralUser role.
 
-A successful creation returns HTTP 201.
+Location and preferred activity can be configured
+after profile creation using the PUT endpoint.
 
-Duplicate profile information may return HTTP 409.
+Example successful response excerpt:
 
-### PUT /profiles/{profile_id}
+```json
+{
+    "ProfileID": 4,
+    "Username": "Ada Lovelace Test",
+    "Email": "ada@plymouth.ac.uk",
+    "AccessRole": "GeneralUser"
+}
+```
 
-Updates an existing authorised profile.
+The generated profile ID is illustrative and may vary.
 
-Example:
+Possible responses:
 
-PUT /profiles/1
+- 201: Profile created successfully
+- 401: Authentication required
+- 409: Profile or username already exists
+- 422: Invalid request body
+- 503: Database service unavailable
+
+### 7.5 PUT /profiles/{profile_id}
+
+Updates an existing authorized profile.
+
+Example request:
+
+```http
+PUT /profiles/4
+```
 
 Request body:
 
 ```json
 {
-    "username": "Grace Hopper",
-    "user_location": "Plymouth, UK",
-    "preferred_activity_type": "Hike"
+    "username": "Ada Lovelace Test Updated",
+    "user_location": "London, UK",
+    "preferred_activity_type": "Run"
 }
 ```
 
 The email address and access role cannot be modified
 through this endpoint.
 
-A successful update returns HTTP 200.
+Example successful response excerpt:
 
-### DELETE /profiles/{profile_id}
+```json
+{
+    "ProfileID": 4,
+    "Username": "Ada Lovelace Test Updated",
+    "Email": "ada@plymouth.ac.uk",
+    "UserLocation": "London, UK",
+    "PreferredActivityType": "Run",
+    "AccessRole": "GeneralUser"
+}
+```
 
-Deletes an authorised profile and associated dependent
-records through the database stored procedure.
+Possible responses:
 
-Example response:
+- 200: Profile updated successfully
+- 401: Authentication required
+- 403: Access denied
+- 404: Profile not found
+- 409: Conflicting username
+- 422: Invalid request body
+- 503: Database service unavailable
+
+### 7.6 DELETE /profiles/{profile_id}
+
+Deletes an authorized profile and associated
+dependent records through a stored procedure.
+
+Example request:
+
+```http
+DELETE /profiles/4
+```
+
+Example successful response:
 
 ```json
 {
@@ -236,22 +333,45 @@ Example response:
 }
 ```
 
-The profile ID above is illustrative.
+Possible responses:
 
-Deletion is permanent. Use only disposable test profiles
-when testing this endpoint.
+- 200: Profile deleted successfully
+- 401: Authentication required
+- 403: Access denied
+- 404: Profile not found
+- 503: Database service unavailable
+
+Deletion is permanent.
+
+Disposable profiles in an isolated testing environment
+should be used when testing deletion.
+
+The external University Authenticator account is not
+deleted by this operation.
 
 ## 8. Input Validation
+
+### Profile Creation
+
+| Field | Validation |
+|---|---|
+| username | Required, 1-50 characters |
+| email | Obtained from authenticated identity |
+| AccessRole | Automatically assigned GeneralUser |
+
+Only username is accepted in the POST request body.
+
+### Profile Updating
 
 | Field | Validation |
 |---|---|
 | username | Required, 1-50 characters |
 | user_location | Maximum 100 characters or null |
 | preferred_activity_type | Hike, Run, Bike or null |
-| email | Obtained from authenticated identity |
-| AccessRole | Controlled by the application and database |
+| email | Cannot be changed through this endpoint |
+| AccessRole | Cannot be changed through this endpoint |
 
-Unexpected fields in profile request bodies are rejected.
+Unexpected request fields are rejected.
 
 Validation is performed using Pydantic schemas and
 database constraints.
@@ -260,14 +380,14 @@ database constraints.
 
 | Status | Meaning |
 |---|---|
-| 200 | Successful request |
-| 201 | Profile created |
-| 401 | Authentication failed or token invalid |
-| 403 | Access denied |
-| 404 | Profile not found |
-| 409 | Duplicate or conflicting profile information |
-| 422 | Request validation failed |
-| 503 | Required service unavailable |
+| 200 OK | Successful operation |
+| 201 Created | Profile created successfully |
+| 401 Unauthorized | Authentication missing or invalid |
+| 403 Forbidden | Access denied |
+| 404 Not Found | Profile not found |
+| 409 Conflict | Duplicate or conflicting profile |
+| 422 Unprocessable Entity | Request validation failed |
+| 503 Service Unavailable | Required service unavailable |
 
 ## 10. Role-Based Access Control
 
@@ -276,17 +396,19 @@ database constraints.
 | View own profile | Allowed | Allowed |
 | View all profiles | Denied | Allowed |
 | View another profile | Denied | Allowed |
-| Create own profile | Allowed | Allowed if no profile exists |
 | Update own profile | Allowed | Allowed |
 | Update another profile | Denied | Allowed |
 | Delete own profile through API | Allowed | Allowed |
 | Delete another profile | Denied | Allowed |
 
-The authenticated user must satisfy the applicable
-backend authorisation checks.
+Authenticated users without an existing profile
+may create their own GeneralUser profile.
 
 The administrator interface prevents accidental
 self-deletion through its Delete button.
+
+Backend authorization checks remain responsible
+for enforcing ownership and access permissions.
 
 ## 11. Database Integration
 
@@ -303,22 +425,31 @@ CW2.vw_UserProfileSummary
 
 The audit trigger records new profile additions.
 
+The backend connects using a restricted database
+service account.
+
 ## 12. Security Considerations
 
 - External authentication service
 - Signed and time-limited JWT tokens
-- Backend ownership and role validation
+- Backend ownership validation
+- Backend role-based authorization
 - Parameterised SQL queries
-- Input validation
-- Restricted database service permissions
+- Pydantic input validation
+- Database constraints
+- Restricted database permissions
 - Environment-based secret management
 - Restricted CORS configuration
 - Generic error responses
+- Safe rendering of frontend data
 
-The deployment uses local HTTP for coursework
-demonstration. Production deployment should enforce HTTPS.
+The application uses local HTTP for coursework
+demonstration.
 
-## 13. Interactive API Testing
+Production deployment should enforce HTTPS and
+appropriate certificate verification.
+
+## 13. Swagger API Testing
 
 Open:
 
@@ -330,3 +461,49 @@ request schemas and response documentation.
 Use the Authorize button to supply the appropriate
 authentication information before testing protected
 endpoints.
+
+## 14. Postman API Testing
+
+Postman was used as an independent REST API testing
+client.
+
+The collection contains the following requests:
+
+| Request | Method | Endpoint |
+|---|---|---|
+| 01 - Health Check | GET | /health |
+| 02 - Read Profile | GET | /profiles/me |
+| 03 - Unauthorized Profile Access | GET | /profiles/2 |
+| 04 - Prepare Test Profile | DELETE | /profiles/3 |
+| 05 - Create Profile | POST | /profiles |
+| 06 - Update Profile | PUT | /profiles/{profile_id} |
+| 07 - Delete Profile | DELETE | /profiles/{profile_id} |
+
+After deleting the temporary profile, GET /profiles/me
+was used to verify that the profile no longer existed.
+
+The destructive CRUD tests were performed in an
+isolated Docker Compose testing environment with
+a separate database volume.
+
+The original coursework database was preserved.
+
+## 15. Defect Resolution
+
+The initial POST request contained unsupported fields
+and returned HTTP 422.
+
+The corrected POST request contains only the username.
+
+The frontend creation interface was subsequently
+updated to match the actual backend request schema.
+
+The corrected creation and deletion operations were
+tested successfully.
+
+## 16. Related Documentation
+
+- README.md: Installation and deployment instructions
+- TEST_CASES.md: Testing procedures and results
+- Swagger UI: Interactive API documentation
+- OpenAPI specification: Machine-readable API schema

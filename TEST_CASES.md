@@ -3,8 +3,13 @@
 ## 1. Testing Overview
 
 Testing was conducted to evaluate the functionality,
-security, database integrity, usability and deployment
-of the Country Trust Trails ProfileService.
+security, database integrity, usability, deployment
+and reliability of the Country Trust Trails
+ProfileService microservice.
+
+Testing included database-level testing, REST API
+testing, frontend testing and Docker integration
+testing.
 
 ## 2. Test Environment
 
@@ -13,12 +18,14 @@ of the Country Trust Trails ProfileService.
 | Operating System | Windows 11 |
 | Development Environment | Visual Studio Code |
 | Database | Microsoft SQL Server |
+| Database Testing | SQL Server Management Studio |
 | Backend | Python and FastAPI |
-| API Testing | Swagger UI |
-| Browser | Google Chrome |
+| API Testing | Swagger UI and Postman |
+| Frontend Testing | Google Chrome |
 | Containerisation | Docker Desktop |
 | Orchestration | Docker Compose |
 | Image Registry | Docker Hub |
+| Version Control | Git and GitHub |
 
 ## 3. Database Testing
 
@@ -33,7 +40,7 @@ of the Country Trust Trails ProfileService.
 | DB07 | Execute update stored procedure | Profile updated | Pass |
 | DB08 | Execute delete stored procedure | Profile removed | Pass |
 | DB09 | Insert profile with audit trigger | Audit record generated | Pass |
-| DB10 | Restricted service account | Permitted operations succeed | Pass |
+| DB10 | Restricted database service account | Permitted operations succeed | Pass |
 
 ## 4. Authentication Testing
 
@@ -68,8 +75,13 @@ of the Country Trust Trails ProfileService.
 | API04 | GET /profiles/me | Own profile returned | Pass |
 | API05 | GET /profiles/{profile_id} | Authorized profile returned | Pass |
 | API06 | PUT /profiles/{profile_id} | Profile updated | Pass |
-| API07 | POST /profiles in final Docker deployment | HTTP 201 and new profile | Pending |
-| API08 | DELETE disposable profile in final Docker deployment | HTTP 200 and profile removed | Pending |
+| API07 | POST /profiles | HTTP 201 and new profile | Pass |
+| API08 | DELETE /profiles/{profile_id} | HTTP 200 and profile removed | Pass |
+| API09 | POST with unsupported fields | HTTP 422 | Pass |
+| API10 | Retrieve deleted profile using /profiles/me | HTTP 404 | Pass |
+
+Profile creation and deletion were verified using an
+isolated Docker Compose testing environment.
 
 ## 7. Frontend Testing
 
@@ -86,8 +98,12 @@ of the Country Trust Trails ProfileService.
 | FE09 | Member updates profile | Success message displayed | Pass |
 | FE10 | Logout | Session cleared and login displayed | Pass |
 | FE11 | Mobile responsive layout | Layout adapts to mobile width | Pass |
-| FE12 | Create profile using unused valid account | New profile created | Pending |
-| FE13 | Administrator deletes disposable profile | Temporary profile removed | Pending |
+| FE12 | Create profile for authenticated user without a profile | New profile created | Pass |
+| FE13 | Administrator deletes disposable profile | Temporary profile removed | Pass |
+
+Frontend creation and deletion tests were completed
+against the temporary database rather than the original
+coursework database.
 
 ## 8. Docker Deployment Testing
 
@@ -107,12 +123,247 @@ of the Country Trust Trails ProfileService.
 | DK12 | Publish frontend image | Image available on Docker Hub | Pass |
 | DK13 | Pull published Docker images | Pull completes successfully | Pass |
 | DK14 | Deploy published images | Containers start successfully | Pass |
+| DK15 | Create isolated testing environment | Separate database volume available | Pass |
+| DK16 | Restore original deployment | Original profiles preserved | Pass |
+| DK17 | Restart after database readiness correction | Services start successfully | Pass |
 
-## 9. Database Persistence Test
+## 9. Postman Integration Testing
+
+Postman was used to independently verify the REST API.
+
+### Test PM01 - Health Check
+
+Method: GET
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/health
+```
+
+Authentication: None
+
+Expected status: 200 OK
+
+Expected response:
+
+```json
+{
+    "status": "healthy",
+    "database": "connected"
+}
+```
+
+Result: Pass
+
+### Test PM02 - Read Profile
+
+Method: GET
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/me
+```
+
+Authentication: Grace Hopper, Basic Auth
+
+Expected status: 200 OK
+
+Expected result: Grace's profile information,
+activity statistics, subscription information
+and saved trails are returned.
+
+Result: Pass
+
+Evidence: 117_Postman_ReadProfile.png
+
+### Test PM03 - Unauthorized Profile Access
+
+Method: GET
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/2
+```
+
+Authentication: Grace Hopper, Basic Auth
+
+Expected status: 403 Forbidden
+
+Expected response:
+
+```json
+{
+    "detail": "Access denied."
+}
+```
+
+Result: Pass
+
+Evidence: 118_Postman_UnauthorizedAccess.png
+
+### Test PM04 - Prepare Disposable Profile
+
+A separate Docker Compose project was created using
+the project name comp2001-cw2-crudtest.
+
+Ada's demonstration profile was removed from the
+temporary database to allow her existing authenticated
+identity to be used for the creation test.
+
+Method: DELETE
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/3
+```
+
+Authentication: Ada Lovelace, Basic Auth
+
+Expected status: 200 OK
+
+Result: Pass
+
+### Test PM05 - Create Profile
+
+Method: POST
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles
+```
+
+Authentication: Ada Lovelace, Basic Auth
+
+Request body:
+
+```json
+{
+    "username": "Ada Lovelace Test"
+}
+```
+
+Expected status: 201 Created
+
+Expected result: A new profile is created with a
+generated profile ID and the GeneralUser role.
+
+Result: Pass
+
+Evidence: 119_Postman_CreateProfile.png
+
+### Test PM06 - Update Profile
+
+Method: PUT
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/{profile_id}
+```
+
+Authentication: Ada Lovelace, Basic Auth
+
+Request body:
+
+```json
+{
+    "username": "Ada Lovelace Test Updated",
+    "user_location": "London, UK",
+    "preferred_activity_type": "Run"
+}
+```
+
+The profile ID corresponds to the identifier
+returned during the creation test.
+
+Expected status: 200 OK
+
+Expected result: Username, location and preferred
+activity are updated.
+
+Result: Pass
+
+Evidence: 120_Postman_UpdateProfile.png
+
+### Test PM07 - Delete Profile
+
+Method: DELETE
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/{profile_id}
+```
+
+Authentication: Ada Lovelace, Basic Auth
+
+Expected status: 200 OK
+
+Expected result: The disposable profile is removed.
+
+Result: Pass
+
+Evidence: 121_Postman_DeleteProfile.png
+
+### Test PM08 - Verify Profile Deletion
+
+Method: GET
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles/me
+```
+
+Authentication: Ada Lovelace, Basic Auth
+
+Expected status: 404 Not Found
+
+Expected result: The deleted profile cannot be retrieved.
+
+Result: Pass
+
+### Test PM09 - Invalid Creation Request
+
+Method: POST
+
+Endpoint:
+
+```text
+http://127.0.0.1:8000/profiles
+```
+
+Request body:
+
+```json
+{
+    "username": "Ada Lovelace Test",
+    "user_location": "London, UK",
+    "preferred_activity_type": "Run"
+}
+```
+
+Expected status: 422 Unprocessable Entity
+
+Actual result: The unsupported fields were rejected.
+
+Result: Pass for input validation.
+
+The original intention of the request was to create a
+profile successfully. However, the test identified an
+incorrect request schema. The corrected request was
+subsequently tested successfully.
+
+## 10. Database Persistence Testing
 
 ### Objective
 
-Verify that database records are preserved after
+Verify that database records remain available after
 Docker Compose containers are removed and recreated.
 
 ### Procedure
@@ -129,9 +380,8 @@ Docker Compose containers are removed and recreated.
 
 ### Expected Result
 
-The updated location remains available after container
-recreation because SQL Server uses a persistent named
-Docker volume.
+The updated location remains available because SQL
+Server uses a persistent named Docker volume.
 
 ### Result
 
@@ -142,7 +392,112 @@ Evidence:
 - 111_Docker_Persistence_Before.png
 - 112_Docker_Persistence_After.png
 
-## 10. Selected Screenshot Evidence
+## 11. Isolated CRUD Testing Environment
+
+The original coursework deployment used the Compose
+project name comp2001-cw2.
+
+A separate temporary testing environment was created
+using the project name comp2001-cw2-crudtest.
+
+The original deployment was stopped before launching
+the temporary deployment to avoid host port conflicts.
+
+Separate database volumes were used:
+
+```text
+comp2001-cw2_sqlserver_data
+comp2001-cw2-crudtest_sqlserver_data
+```
+
+This allowed profile creation, updating and deletion
+to be tested without modifying the original
+demonstration database.
+
+The original coursework environment was restored
+after the temporary tests.
+
+The temporary environment was stopped.
+
+## 12. Defects Identified and Resolved
+
+### Defect 1 - Profile Creation Validation
+
+Problem:
+
+The initial POST request included location and preferred
+activity fields that were not accepted by the profile
+creation schema.
+
+Observed result:
+
+HTTP 422 Unprocessable Entity.
+
+Resolution:
+
+The frontend profile creation request was modified
+to submit only the username.
+
+The location and preferred activity fields were hidden
+during profile creation.
+
+These fields remain available during profile editing.
+
+Files modified:
+
+- frontend/js/profile.js
+- API_DOCUMENTATION.md
+
+Verification:
+
+The corrected POST request and frontend creation
+interface were successfully tested.
+
+Status: Resolved.
+
+### Defect 2 - Database Startup Timing
+
+Problem:
+
+The database initialization container failed when
+restoring the original Docker environment.
+
+Observed result:
+
+SQL Server was responding, but the CountryTrustTrails
+database could not be opened at that moment.
+
+The initializer exited with code 1, preventing the
+backend and frontend from starting.
+
+Likely cause:
+
+The SQL Server instance became available before the
+existing application database completed recovery.
+
+Resolution:
+
+A retry mechanism was added to sql/init-db.sh.
+
+The initialization script now attempts to connect to
+the application database before checking its
+initialization marker.
+
+The retry mechanism preserves existing data and exits
+with an error if the database remains unavailable.
+
+Files modified:
+
+- sql/init-db.sh
+
+Verification:
+
+The Docker Compose deployment was recreated and the
+application started successfully.
+
+Status: Resolved in the subsequent restart test.
+
+## 13. Selected Screenshot Evidence
 
 | Evidence File | Purpose |
 |---|---|
@@ -161,47 +516,65 @@ Evidence:
 | 111_Docker_Persistence_Before.png | Record before recreation |
 | 112_Docker_Persistence_After.png | Record after recreation |
 | 113_DockerHub_PublishedImages.png | Published images |
-| 114_DockerHub_SuccessfulPull.png | Docker Hub pull verification |
+| 114_DockerHub_SuccessfulPull.png | Successful Docker pull |
 | 115_DockerHub_PublishedImageDeployment.png | Published image deployment |
+| 116_GitHub_SourceCodeRepository.png | GitHub source code repository |
+| 117_Postman_ReadProfile.png | Successful GET request |
+| 118_Postman_UnauthorizedAccess.png | HTTP 403 response |
+| 119_Postman_CreateProfile.png | Successful POST request |
+| 120_Postman_UpdateProfile.png | Successful PUT request |
+| 121_Postman_DeleteProfile.png | Successful DELETE request |
+| 122_Frontend_CreateProfile.png | Frontend profile creation |
+| 123_Frontend_DeleteProfile.png | Frontend profile deletion |
 
 Screenshot files are maintained separately as coursework
-evidence.
+evidence and are excluded from the public repository.
 
-## 11. Outstanding Testing
+## 14. Further Testing Recommendations
 
-The following operations require further verification
-using a disposable account and profile:
+Although the planned functional tests have been completed,
+the following areas would benefit from further testing:
 
-- Profile creation through the final Docker API.
-- Profile creation through the frontend.
-- Profile deletion through the final Docker API.
-- Administrator deletion through the frontend.
+- Expired JWT tokens
+- Authentication service interruptions
+- Database service interruptions
+- Concurrent profile updates
+- Automated unit testing
+- Automated integration testing
+- Performance and load testing
+- Database backup and recovery
+- Production HTTPS configuration
+- Audit log retention
+- JWT revocation mechanisms
 
-Existing demonstration profiles should not be deleted
-during routine testing because they contain associated
-activity, review, subscription and saved trail records.
+These recommendations represent future improvements
+rather than completed test results.
 
-Further testing should also include:
+## 15. Evaluation
 
-- Expired JWT tokens.
-- Database and authentication service interruptions.
-- Automated integration tests.
-- Database backup and recovery.
+The completed tests demonstrate that the ProfileService
+supports authentication, role-based authorization,
+profile creation, retrieval, updating and deletion.
 
-Pending tests must not be recorded as passed until
-they have been performed successfully.
+Swagger UI and Postman were used to verify REST API
+functionality.
 
-## 12. Evaluation
+Frontend testing demonstrated successful login,
+profile management, administrator functionality,
+access restrictions and responsive design.
 
-The completed tests demonstrate the core functionality
-of the ProfileService, including authentication,
-role-based access control, profile retrieval, profile
-updating, containerised deployment and data persistence.
+Docker testing demonstrated containerized deployment,
+database initialization and persistent storage.
 
-The system supports the required CRUD operations,
-although additional end-to-end creation and deletion
-verification is required in the final Docker environment.
+The isolated testing environment enabled destructive
+CRUD operations to be verified while preserving the
+original demonstration database.
+
+Integration testing identified profile creation
+validation and database startup issues. Both were
+addressed and subjected to subsequent testing.
 
 The implementation provides a functional academic
-microservice demonstration with opportunities for
-improved automated testing and production security.
+microservice demonstration, with opportunities for
+improved automated testing, production security,
+backup and operational monitoring.
